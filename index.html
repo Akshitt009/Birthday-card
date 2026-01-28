@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Jeelu!</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="card">
+    <div class="card-inner">
+      <div class="card-front">
+        <h2>🎉 Happy Birthday Jheelu! 🎂</h2>
+        <p>touch me  💌</p>
+      </div>
+      <div class="card-back">
+        <h2>🎈 My sweetiee ❤️,</h2>
+        <p>
+          Wishing you a day filled with love, laughter, and your favorite cake! 🍰  
+          Have the best birthday ever! 🎉
+          love u 😘🤗
+        </p>
+        <h3>— From [Keya]</h3>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize confetti canvas
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Particles array for confetti and balloons
+    let particles = [];
+    
+    // Colors for confetti and balloons
+    const colors = ['#ff577f', '#ff884b', '#ffd384', '#fff9b0', '#7db9b6'];
+    
+    // Confetti particle class
+    class Particle {
+      constructor(type) {
+        this.type = type; // 'confetti' or 'balloon'
+        this.x = Math.random() * canvas.width;
+        this.y = canvas.height + 10;
+        this.size = type === 'confetti' ? Math.random() * 5 + 3 : Math.random() * 30 + 20;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.speedY = type === 'confetti' ? -Math.random() * 3 - 2 : -Math.random() * 2 - 1;
+        this.speedX = type === 'confetti' ? (Math.random() - 0.5) * 2 : (Math.random() - 0.5) * 0.5;
+        this.angle = 0;
+        this.spin = type === 'confetti' ? (Math.random() - 0.5) * 0.4 : 0;
+        this.curve = type === 'balloon' ? (Math.random() - 0.5) * 2 : 0;
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX + Math.sin(this.y * 0.01) * this.curve;
+        this.angle += this.spin;
+        
+        if (this.y < -50) {
+          this.y = canvas.height + 10;
+          this.x = Math.random() * canvas.width;
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        
+        if (this.type === 'confetti') {
+          ctx.fillStyle = this.color;
+          ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+        } else {
+          // Draw balloon
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(0, -this.size/2, this.size/2, 0, Math.PI * 2);
+          ctx.fill();
+          // Balloon string
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, this.size/2);
+          ctx.strokeStyle = '#fff';
+          ctx.stroke();
+        }
+        
+        ctx.restore();
+      }
+    }
+
+    // Create initial particles
+    function createParticles() {
+      // Add confetti
+      for(let i = 0; i < 50; i++) {
+        particles.push(new Particle('confetti'));
+      }
+      // Add balloons
+      for(let i = 0; i < 15; i++) {
+        particles.push(new Particle('balloon'));
+      }
+    }
+
+    // Animation loop
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(particle => {
+        particle.update();
+        particle.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+
+    // Card flip and start animation
+    const card = document.querySelector('.card-inner');
+    card.addEventListener('click', () => {
+      card.classList.toggle('flipped');
+      if (particles.length === 0) {
+        createParticles();
+        animate();
+      }
+    });
+  </script>
+</body>
+</html>
